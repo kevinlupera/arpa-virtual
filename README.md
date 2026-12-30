@@ -30,7 +30,9 @@ Para desplegar con cada `git push`, conecta este repositorio a un Worker en el p
 | Ajuste | Valor |
 | --- | --- |
 | Build command | `bun run build` |
-| Deploy command | `bunx wrangler deploy` |
+| Deploy command | `bun run release` |
+
+Cada despliegue lleva como mensaje el del último commit.
 
 ## Módulos
 

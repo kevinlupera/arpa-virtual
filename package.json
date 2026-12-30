@@ -11,7 +11,8 @@
     "fmt": "biome format --write .",
     "test": "bun test",
     "preview": "bun run build && wrangler dev",
-    "deploy": "bun run build && wrangler deploy"
+    "deploy": "bun run build && bun run release",
+    "release": "wrangler deploy --message \"$(git log -1 --pretty=%s)\""
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "1.5.0"
