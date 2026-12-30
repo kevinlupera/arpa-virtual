@@ -3,5 +3,7 @@
   // Solo archivos estáticos: no hay código de servidor.
   "name": "arpa-virtual",
   "compatibility_date": "2026-12-01",
+  // Publica en https://arpa-virtual.<tu-subdominio>.workers.dev
+  "workers_dev": true,
   "assets": { "directory": "./dist" }
 }
