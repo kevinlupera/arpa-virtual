@@ -1,64 +1,67 @@
 # Arpa virtual
 
-Arpa que se toca con las manos frente a la cámara. TypeScript sin frameworks, MediaPipe para las manos y síntesis Karplus-Strong en un AudioWorklet.
+Un arpa que construyes y tocas en el aire, solo con una cámara web. Estira cuerdas entre las dos manos y crúzalas con los dedos para que suenen.
 
-## Probarla en tu equipo
+**[Probar el arpa](https://arpa-virtual.kevinlupera.workers.dev/)**
+
+![Dos manos estiran seis cuerdas, cada una con su nota, y luego un dedo las recorre y suenan](docs/arpa.gif)
+
+<sub>Grabación de la aplicación con manos simuladas.</sub>
+
+## Cómo se toca
+
+| Quiero | Con las manos | Con el ratón |
+| --- | --- | --- |
+| Crear una cuerda | Pellizca con ambas manos, sepáralas y suelta | Arrastra y suelta |
+| Elegir la nota | Cuanto más larga, más grave | Igual |
+| Tocar | Cruza la cuerda con los dedos | Pasa por encima |
+| Tocar más fuerte y brillante | Muévete más rápido | Igual |
+| Quitar una cuerda | Mantén un pellizco sobre ella casi un segundo | Mantén pulsado sobre ella |
+
+La escala por defecto tiene 24 notas, C, D, Eb, G y Ab, desde C2 hasta G6. Arriba a la izquierda puedes elegir otra. En los ajustes están el tamaño del arpa, el volumen, el brillo y el umbral de pellizco.
+
+## Empezar
+
+Necesitas [Bun](https://bun.sh).
 
 ```sh
+git clone https://github.com/kevinlupera/arpa-virtual
+cd arpa-virtual
 bun install
 bun run dev      # http://localhost:5173
 ```
 
-La primera compilación descarga el modelo de manos (7,8 MB) y comprueba su integridad. La cámara exige `localhost` o HTTPS.
+La primera compilación descarga el modelo de manos de MediaPipe (7,8 MB) y comprueba su integridad. La cámara solo funciona en `localhost` o con HTTPS.
 
-Comprobaciones: `bun run check`, `bun run lint`, `bun run test`, `bun run fmt`.
+## Comandos
 
-## Desplegar en Cloudflare Workers
-
-Es un Worker de solo archivos estáticos. Se configura en `wrangler.jsonc` y las cabeceras de seguridad están en `src/_headers`.
-
-Desde tu equipo (Wrangler necesita Node.js 22.19 o posterior):
-
-```sh
-bunx wrangler login   # solo la primera vez
-bun run preview       # lo prueba en local, con las cabeceras reales
-bun run deploy
-```
-
-Para desplegar con cada `git push`, conecta este repositorio a un Worker en el panel de Cloudflare y usa:
-
-| Ajuste | Valor |
+| Comando | Qué hace |
 | --- | --- |
-| Build command | `bun run build` |
-| Deploy command | `bun run release` |
+| `bun run dev` | Compila y sirve el arpa en local. Vuelve a ejecutarlo para ver los cambios |
+| `bun run build` | Genera `dist/` |
+| `bun run check` | Comprueba los tipos |
+| `bun run lint` | Revisa el código con Biome |
+| `bun run test` | Ejecuta las pruebas |
+| `bun run fmt` | Da formato al código |
+| `bun run preview` | Prueba el Worker en local, con sus cabeceras reales |
+| `bun run deploy` | Compila y despliega en Cloudflare |
 
-Cada despliegue lleva como mensaje el del último commit.
+## Cómo funciona
 
-## Módulos
+- **Manos:** MediaPipe Hand Landmarker detecta 21 puntos por mano.
+- **Gestos:** un motor propio detecta los pellizcos y calcula dónde cruza cada dedo una cuerda.
+- **Sonido:** síntesis Karplus-Strong en un AudioWorklet, sin grabaciones.
+- **Imagen:** Canvas 2D, sin frameworks.
 
-| Archivo | Función |
-| --- | --- |
-| `src/tracking.ts` | Cámara, HandLandmarker e identidad de cada mano |
-| `src/hand-input.ts` | Pasa los puntos de la mano a coordenadas del lienzo |
-| `src/physics.ts` | Estirar cuerdas, cruce dedo-cuerda, histéresis y cooldown |
-| `src/harp-state.ts` | Cuerdas, nota según el largo, escalas y vibración |
-| `src/karplus-strong.ts` | Síntesis, probada sin navegador |
-| `src/karplus-strong-processor.ts` | AudioWorkletProcessor |
-| `src/audio-engine.ts` | AudioContext, ganancia y limitador |
-| `src/renderer.ts` | Canvas 2D: cuerdas, partículas y manos |
-| `src/main.ts` | Une los módulos y la interfaz |
+Más detalle en:
 
-## Cómo se toca
+- [Arquitectura](docs/arquitectura.md): módulos, gestos, sonido y decisiones técnicas.
+- [Despliegue](docs/despliegue.md): Cloudflare Workers, cabeceras y problemas frecuentes.
 
-- Pellizca con ambas manos y sepáralas: aparece una cuerda con su nota. Al abrir una mano queda colgada.
-- La nota depende del largo: 24 notas de la escala C, D, Eb, G, Ab, de C2 (larga) a G6 (corta).
-- Cruza la cuerda con los dedos. La velocidad controla volumen y brillo.
-- Mantén un pellizco 900 ms sobre una cuerda para quitarla.
-- Con ratón: arrastra para estirar y pasa por encima para tocar.
+## Privacidad
 
-## Decisiones
+La imagen de la cámara se procesa en tu navegador y no se envía a ningún servidor. La página solo pide a terceros la tipografía, que viene de Google Fonts.
 
-- La línea de retardo añade un filtro pasa-todo fraccionario. Con `N` redondeado, las notas agudas desafinan.
-- El umbral de pellizco (0,045) baja si la mano está lejos, en proporción a la palma.
-- La mano que pellizca no toca cuerdas, ni durante los 180 ms siguientes.
-- MediaPipe recibe un lienzo, no el vídeo: con la cámara reescalada, los puntos salían desplazados.
+## Créditos
+
+El seguimiento de manos usa [MediaPipe](https://github.com/google-ai-edge/mediapipe), con licencia Apache 2.0. La síntesis sigue el algoritmo de Kevin Karplus y Alex Strong (1983).
